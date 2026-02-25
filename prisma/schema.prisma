@@ -1,14 +1,51 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../app/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+model Service {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  duration_min Int
+  price        Int
+  description  String
+  includes     Json
+  active       Boolean  @default(true)
+
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+}
+
+model BookingRequest {
+  id              String        @id @default(cuid())
+  service_slug    String
+  start_time_utc  DateTime
+  end_time_utc    DateTime
+
+  client_name     String
+  client_whatsapp String
+  client_email    String?
+  notes           String?
+
+  status          BookingStatus @default(PENDING)
+  google_event_id String?
+
+  created_at      DateTime      @default(now())
+  updated_at      DateTime      @updatedAt
+
+  @@index([service_slug])
+  @@index([start_time_utc])
+  @@index([status])
 }

@@ -38,6 +38,9 @@ model BookingRequest {
   client_whatsapp String
   client_email    String?
   notes           String?
+  admin_note      String?
+  decision_at     DateTime?
+  
 
   status          BookingStatus @default(PENDING)
   google_event_id String?
